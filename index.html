@@ -1,0 +1,90 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JARVIS AI</title>
+<style>
+body {
+  background:#080d1c;
+  color:white;
+  font-family:Arial;
+  text-align:center;
+  padding:25px;
+}
+h1 {color:#00d9ff;font-size:35px}
+.circle {
+  width:160px;height:160px;
+  border:4px solid #00d9ff;
+  border-radius:50%;
+  margin:35px auto;
+  display:grid;place-items:center;
+  font-size:65px;
+  box-shadow:0 0 30px #00d9ff;
+}
+button {
+  background:#00bfe8;color:#00121b;
+  border:0;padding:15px 22px;
+  border-radius:25px;font-size:17px;
+  margin:8px;
+}
+#answer {
+  background:#111d32;padding:18px;
+  border-radius:15px;margin-top:25px;
+  line-height:1.6;
+}
+</style>
+</head>
+<body>
+<h1>JARVIS AI</h1>
+<p>Your Personal Assistant</p>
+<div class="circle">🤖</div>
+<button onclick="listen()">🎤 Speak</button>
+<button onclick="speak('Hello Ankit! Main aapki JARVIS hoon.')">🔊 Test Voice</button>
+<div id="answer">Hello Ankit! Main aapki JARVIS hoon. Aap mujhe bol sakte hain.</div>
+
+<script>
+function speak(text) {
+ document.getElementById("answer").innerText=text;
+ let msg=new SpeechSynthesisUtterance(text);
+ msg.lang="hi-IN";
+ let voices=speechSynthesis.getVoices();
+ let female=voices.find(v =>
+ /female|zira|heera|samantha/i.test(v.name));
+ if(female) msg.voice=female;
+ speechSynthesis.speak(msg);
+}
+
+function listen() {
+ const SR=window.SpeechRecognition ||
+          window.webkitSpeechRecognition;
+ if(!SR) {
+  speak("Voice recognition supported nahi hai.");
+  return;
+ }
+ let rec=new SR();
+ rec.lang="hi-IN";
+ rec.onresult=function(e) {
+  let q=e.results[0][0].transcript.toLowerCase();
+  document.getElementById("answer").innerText=q;
+  if(q.includes("समय") || q.includes("time")) {
+   speak("Abhi ka samay "+new Date().toLocaleTimeString("hi-IN"));
+  }
+  else if(q.includes("गूगल") || q.includes("search") ||
+          q.includes("इंटरनेट")) {
+   speak("Main internet par search kar rahi hoon.");
+   window.open("https://www.google.com/search?q="+encodeURIComponent(q),"_blank");
+  }
+  else {
+   speak("Ankit, is sawal ka jawab dhoondhne ke liye internet search kar sakte hain.");
+  }
+ };
+ rec.onerror=function() {
+  speak("Microphone permission check kijiye.");
+ };
+ rec.start();
+}
+</script>
+</body>
+</html>
